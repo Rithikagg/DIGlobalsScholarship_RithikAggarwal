@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DI Hub — Rithik Aggarwal</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  :root{--o:#E8520A;--ol:#FDF0E8;--dk:#1A1410;--md:#3D2B1F;--mu:#7A6A60;--su:#FBF8F5;--br:rgba(232,82,10,0.15);--r:16px;--fd:'Syne',sans-serif;--fb:'Lora',serif}
+  html{scroll-behavior:smooth;font-size:16px}
+  body{font-family:var(--fb);background:var(--su);color:var(--dk);line-height:1.7;overflow-x:hidden}
+  nav{position:sticky;top:0;z-index:100;background:rgba(251,248,245,0.95);backdrop-filter:blur(12px);border-bottom:1px solid var(--br);padding:0 2rem;display:flex;align-items:center;justify-content:space-between;height:60px}
+  .nl{font-family:var(--fd);font-weight:800;font-size:1.1rem;color:var(--o);letter-spacing:-0.02em}
+  .nls{display:flex;gap:1.5rem}
+  .nls a{font-family:var(--fd);font-size:0.75rem;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--mu);text-decoration:none;transition:color 0.2s}
+  .nls a:hover{color:var(--o)}
+  .sec{padding:5rem 3rem}
+  .stag{font-family:var(--fd);font-size:0.68rem;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:var(--o);margin-bottom:1rem}
+  .stit{font-family:var(--fd);font-size:clamp(1.8rem,4vw,3rem);font-weight:800;letter-spacing:-0.03em;color:var(--dk);line-height:1.1;margin-bottom:1rem}
+  .ssub{font-size:1.05rem;color:var(--mu);max-width:560px;margin-bottom:3rem;font-style:italic}
+  .div{height:1px;background:var(--br);margin:0 3rem}
+  .btn-p{background:var(--o);color:white;padding:14px 28px;border-radius:100px;font-family:var(--fd);font-weight:700;font-size:0.9rem;letter-spacing:0.04em;text-decoration:none;border:none;cursor:pointer;transition:transform 0.2s;display:inline-block}
+  .btn-p:hover{transform:translateY(-2px)}
+  .btn-o{background:transparent;color:var(--dk);padding:14px 28px;border-radius:100px;font-family:var(--fd);font-weight:700;font-size:0.9rem;text-decoration:none;border:1.5px solid var(--br);cursor:pointer;transition:border-color 0.2s;display:inline-block}
+  .btn-o:hover{border-color:var(--o)}
+  .intro-grid{display:grid;grid-template-columns:1fr 1fr;gap:3rem;align-items:center;max-width:960px}
+  .intro-pill{display:inline-flex;align-items:center;gap:8px;background:var(--ol);border:1px solid rgba(232,82,10,0.2);padding:8px 16px;border-radius:100px;font-family:var(--fd);font-size:0.72rem;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--o);margin-bottom:2rem}
+  .intro-cards{display:flex;flex-direction:column;gap:1rem}
+  .intro-card{background:white;border:1px solid var(--br);border-radius:var(--r);padding:1.25rem 1.5rem;display:flex;gap:1rem;align-items:flex-start}
+  .intro-icon{width:36px;height:36px;background:var(--ol);border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:16px}
+  .intro-card-title{font-family:var(--fd);font-weight:700;font-size:0.88rem;color:var(--dk);margin-bottom:3px}
+  .intro-card-desc{font-size:0.82rem;color:var(--mu)}
+  .hero{min-height:90vh;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:6rem 3rem 4rem;position:relative;overflow:hidden}
+  .hero-bg{position:absolute;inset:0;background:radial-gradient(ellipse 60% 50% at 80% 40%,rgba(232,82,10,0.07) 0%,transparent 70%);pointer-events:none}
+  .hero-tag{font-family:var(--fd);font-size:0.7rem;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:var(--o);border:1.5px solid var(--o);padding:6px 14px;border-radius:100px;margin-bottom:2rem;display:inline-block}
+  .hero h1{font-family:var(--fd);font-size:clamp(2.8rem,7vw,6rem);font-weight:800;line-height:1.0;letter-spacing:-0.04em;color:var(--dk);max-width:800px;margin-bottom:1.5rem}
+  .hero h1 span{color:var(--o)}
+  .hero-sub{font-size:1.15rem;color:var(--mu);max-width:520px;margin-bottom:3rem;font-style:italic}
+  .hero-stats{display:flex;gap:3rem;margin-bottom:3rem;flex-wrap:wrap}
+  .stat-num{font-family:var(--fd);font-size:2.2rem;font-weight:800;color:var(--o);line-height:1}
+  .stat-label{font-size:0.75rem;color:var(--mu);font-family:var(--fd);font-weight:700;letter-spacing:0.06em;text-transform:uppercase;margin-top:4px}
+  .hero-cta{display:flex;gap:1rem;flex-wrap:wrap}
+  .pgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:1rem;margin-bottom:3rem}
+  .pph{aspect-ratio:4/3;border-radius:var(--r);border:2px dashed var(--br);background:white;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;cursor:pointer;transition:border-color 0.2s;position:relative;overflow:hidden}
+  .pph:hover{border-color:var(--o)}
+  .pph svg{width:26px;height:26px;stroke:var(--mu)}
+  .pph-label{font-family:var(--fd);font-size:0.7rem;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--mu);text-align:center;padding:0 10px}
+  .pph input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer}
+  .pph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:var(--r)}
+  .tl{position:relative;max-width:800px}
+  .tl::before{content:'';position:absolute;left:24px;top:0;bottom:0;width:2px;background:linear-gradient(to bottom,var(--o),transparent)}
+  .tli{display:flex;gap:2rem;margin-bottom:3rem;cursor:pointer}
+  .tld{width:50px;height:50px;border-radius:50%;background:var(--ol);border:2.5px solid var(--o);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-family:var(--fd);font-weight:800;font-size:0.72rem;color:var(--o);transition:background 0.2s;z-index:1}
+  .tli:hover .tld{background:var(--o);color:white}
+  .tlc{padding-top:8px}
+  .tly{font-family:var(--fd);font-weight:700;font-size:0.72rem;letter-spacing:0.08em;color:var(--o);text-transform:uppercase;margin-bottom:4px}
+  .tlt{font-family:var(--fd);font-weight:700;font-size:1.05rem;color:var(--dk);margin-bottom:6px}
+  .tld2{font-size:0.92rem;color:var(--mu)}
+  .tle{margin-top:12px;padding:16px 20px;background:white;border-radius:var(--r);border:1px solid var(--br);font-size:0.92rem;color:var(--md);display:none;line-height:1.8}
+  .tle.open{display:block}
+  .agrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1.5rem}
+  .acard{background:white;border:1px solid var(--br);border-radius:var(--r);padding:1.5rem;transition:transform 0.2s,border-color 0.2s}
+  .acard:hover{transform:translateY(-4px);border-color:var(--o)}
+  .aico{width:40px;height:40px;border-radius:10px;background:var(--ol);display:flex;align-items:center;justify-content:center;margin-bottom:1rem;font-size:18px}
+  .atit{font-family:var(--fd);font-weight:700;font-size:0.95rem;color:var(--dk);margin-bottom:4px}
+  .adet{font-size:0.82rem;color:var(--mu)}
+  .ctabs{display:flex;gap:0.75rem;flex-wrap:wrap;margin-bottom:2rem}
+  .ctab{padding:10px 18px;border-radius:100px;font-family:var(--fd);font-weight:700;font-size:0.8rem;letter-spacing:0.04em;border:1.5px solid var(--br);background:white;color:var(--mu);cursor:pointer;transition:all 0.2s}
+  .ctab.active,.ctab:hover{background:var(--o);color:white;border-color:var(--o)}
+  .cpan{background:white;border-radius:var(--r);border:1px solid var(--br);padding:2.5rem;display:none}
+  .cpan.active{display:block}
+  .cpan h3{font-family:var(--fd);font-weight:800;font-size:1.3rem;color:var(--dk);margin-bottom:0.5rem}
+  .cpan p{color:var(--mu);margin-bottom:1.5rem;font-style:italic}
+  .tlist{list-style:none}
+  .tlist li{padding:12px 0;border-bottom:1px solid var(--br);display:flex;gap:12px;align-items:flex-start;font-size:0.92rem;color:var(--md)}
+  .tlist li:last-child{border-bottom:none}
+  .tnum{font-family:var(--fd);font-weight:800;font-size:0.78rem;color:var(--o);background:var(--ol);width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px}
+  .step{display:flex;gap:1.5rem;margin-bottom:2.5rem;align-items:flex-start}
+  .stepn{width:44px;height:44px;border-radius:50%;background:var(--o);color:white;display:flex;align-items:center;justify-content:center;font-family:var(--fd);font-weight:800;font-size:1rem;flex-shrink:0}
+  .stepb{flex:1}
+  .stept{font-family:var(--fd);font-weight:700;font-size:1rem;color:var(--dk);margin-bottom:6px}
+  .steptx{font-size:0.92rem;color:var(--mu);margin-bottom:10px}
+  .chk{display:flex;align-items:center;gap:8px;font-size:0.88rem;color:var(--mu);cursor:pointer;margin-bottom:6px;user-select:none}
+  .chk input{accent-color:var(--o);width:15px;height:15px}
+  .chk.done span{text-decoration:line-through;color:#bbb}
+  .qbox{max-width:640px;background:white;border-radius:var(--r);border:1px solid var(--br);padding:2.5rem}
+  .qq{font-family:var(--fd);font-weight:700;font-size:1.15rem;color:var(--dk);margin-bottom:1.5rem;line-height:1.4}
+  .qopts{display:flex;flex-direction:column;gap:0.75rem;margin-bottom:2rem}
+  .qopt{padding:14px 20px;border-radius:12px;border:1.5px solid var(--br);font-size:0.92rem;color:var(--md);cursor:pointer;transition:all 0.2s;text-align:left;background:white;font-family:var(--fb)}
+  .qopt:hover{border-color:var(--o);color:var(--dk)}
+  .qopt.sel{background:var(--ol);border-color:var(--o);color:var(--dk)}
+  .qres{padding:16px 20px;border-radius:12px;background:var(--ol);border:1px solid rgba(232,82,10,0.2);font-size:0.92rem;color:var(--md);display:none;margin-bottom:1.5rem;line-height:1.8}
+  .qres.show{display:block}
+  .qdots{display:flex;gap:6px;margin-bottom:2rem}
+  .qdot{width:8px;height:8px;border-radius:50%;background:var(--br);transition:background 0.3s}
+  .qdot.done{background:var(--o)}
+  .wgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1.5rem;margin-bottom:3rem}
+  .wcard{background:white;border-radius:var(--r);border:1px solid var(--br);padding:1.75rem}
+  .wnum{font-family:var(--fd);font-weight:800;font-size:2rem;color:var(--o);line-height:1;margin-bottom:8px}
+  .wtit{font-family:var(--fd);font-weight:700;font-size:0.95rem;color:var(--dk);margin-bottom:6px}
+  .wdesc{font-size:0.88rem;color:var(--mu);line-height:1.7}
+  .vgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1.5rem}
+  .vcard{background:white;border-radius:var(--r);border:1px solid var(--br);padding:2rem;transition:transform 0.2s,border-color 0.2s}
+  .vcard:hover{transform:translateY(-4px);border-color:var(--o)}
+  .vrole{font-family:var(--fd);font-weight:800;font-size:1rem;color:var(--dk);margin-bottom:0.5rem}
+  .vtime{font-family:var(--fd);font-size:0.7rem;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--o);margin-bottom:1rem}
+  .vdesc{font-size:0.88rem;color:var(--mu)}
+  .estory{background:white;border-radius:var(--r);border:1px solid var(--br);padding:2.5rem;max-width:800px;margin-bottom:3rem}
+  .ephases{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:1rem;margin-bottom:1.5rem}
+  .eph{border-radius:12px;border:1px solid var(--br);padding:1rem}
+  .ephl{font-family:var(--fd);font-weight:700;font-size:0.7rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--o);margin-bottom:6px}
+  .epht{font-size:0.85rem;color:var(--md);line-height:1.6}
+  .pq{border-left:4px solid var(--o);padding:1.5rem 2rem;background:var(--ol);border-radius:0 var(--r) var(--r) 0;margin:2rem 0;font-style:italic;font-size:1.1rem;color:var(--md)}
+  .motsec{padding:5rem 3rem;background:var(--dk);color:white}
+  .mtabs{display:flex;gap:0.75rem;flex-wrap:wrap;margin-bottom:2.5rem}
+  .mtab{padding:10px 20px;border-radius:100px;font-family:var(--fd);font-weight:700;font-size:0.82rem;letter-spacing:0.04em;border:1.5px solid rgba(255,255,255,0.2);background:transparent;color:rgba(255,255,255,0.6);cursor:pointer;transition:all 0.2s}
+  .mtab.active{background:var(--o);color:white;border-color:var(--o)}
+  .mpan{display:none;max-width:720px}
+  .mpan.active{display:block}
+  .mpan-tag{font-family:var(--fd);font-size:0.72rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--o);margin-bottom:1.25rem}
+  .mpan p{font-size:1.05rem;color:rgba(255,255,255,0.85);margin-bottom:1.25rem;line-height:1.85}
+  footer{background:#0E0B09;color:rgba(255,255,255,0.4);padding:3rem;text-align:center;font-size:0.85rem}
+  footer strong{color:white;font-family:var(--fd)}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+  .hero>*{animation:fadeUp 0.6s ease both}
+  .hero>*:nth-child(1){animation-delay:0.1s}.hero>*:nth-child(2){animation-delay:0.2s}.hero>*:nth-child(3){animation-delay:0.3s}.hero>*:nth-child(4){animation-delay:0.4s}.hero>*:nth-child(5){animation-delay:0.5s}.hero>*:nth-child(6){animation-delay:0.6s}
+  @media(max-width:640px){.intro-grid{grid-template-columns:1fr}nav{padding:0 1rem}.nls{gap:0.75rem}.sec,.motsec{padding:4rem 1.5rem}.hero{padding:5rem 1.5rem 3rem}.hero-stats{gap:1.5rem}.div{margin:0 1.5rem}}
+</style>
+</head>
+<body>
+<nav>
+  <div class="nl">DI Hub</div>
+  <div class="nls">
+    <a href="#intro">About</a>
+    <a href="#story">Story</a>
+    <a href="#guide">Start</a>
+    <a href="#quiz">Quiz</a>
+    <a href="#volunteer">Volunteer</a>
+    <a href="#message">Message</a>
+  </div>
+</nav>
+<section class="hero" id="top">
+  <div class="hero-bg"></div>
+  <div class="hero-tag">Sugar Land, Texas · 6th Dimension</div>
+  <h1>Destination<br><span>Imagination</span><br>starts here.</h1>
+  <p class="hero-sub">A guide for new participants, team managers, and volunteers — built by someone who's lived it for 11 years.</p>
+  <div class="hero-stats">
+    <div><div class="stat-num">11</div><div class="stat-label">Years in DI</div></div>
+    <div><div class="stat-num">Globals</div><div class="stat-label">Every year since 5th grade</div></div>
+    <div><div class="stat-num">2nd</div><div class="stat-label">Best global finish</div></div>
+    <div><div class="stat-num">10+</div><div class="stat-label">Awards won</div></div>
+  </div>
+  <div class="hero-cta">
+    <a class="btn-p" href="#intro">What is this site?</a>
+    <a class="btn-o" href="#story">Read the story</a>
+  </div>
+</section>
+<div class="div"></div>
+<section class="sec" id="intro">
+  <div class="stag">Welcome</div>
+  <h2 class="stit">What this site is<br>— and who it's for</h2>
+  <div class="intro-grid">
+    <div>
+      <div class="intro-pill">Built by a participant, for the community</div>
+      <p style="font-size:1.05rem;color:var(--mu);line-height:1.85;margin-bottom:1.5rem;font-style:italic">My name is Rithik Aggarwal. I'm a senior at <strong style="color:var(--dk);font-style:normal">Clements High School</strong> in Sugar Land, Texas, and I've been doing Destination Imagination since 1st grade — 11 years, every challenge season, Global Finals every year since 5th grade.</p>
+      <p style="font-size:1rem;color:var(--mu);line-height:1.85;margin-bottom:1.5rem">I built this site because when I started DI, there was no single place that explained what it really was, what it could give you, or how to get started. I had to figure it out through years of late nights, failed prototypes, and tournament floors.</p>
+      <p style="font-size:1rem;color:var(--mu);line-height:1.85">This hub is my attempt to change that — for the kid who just heard about DI for the first time, for the parent wondering if it's worth it, for the high schooler being told it's "for little kids," and for the senior who's about to graduate and wants to stay connected.</p>
+    </div>
+    <div class="intro-cards">
+      <div class="intro-card"><div class="intro-icon">🧭</div><div><div class="intro-card-title">New to DI?</div><div class="intro-card-desc">Find out what each challenge is, how to form a team, and a step-by-step checklist to get started — built from 11 years of experience.</div></div></div>
+      <div class="intro-card"><div class="intro-icon">📖</div><div><div class="intro-card-title">Want to understand the impact?</div><div class="intro-card-desc">Read the real story of 6th Dimension — the crushed rollercoaster, the broken ankle at Globals, and the Eagle Scout project that gave DI to kids who'd never experienced it.</div></div></div>
+      <div class="intro-card"><div class="intro-icon">🤝</div><div><div class="intro-card-title">Ready to volunteer?</div><div class="intro-card-desc">Discover every role available — from team manager to appraiser to STEM ambassador — and why getting involved matters more than most people realize.</div></div></div>
+      <div class="intro-card"><div class="intro-icon">💬</div><div><div class="intro-card-title">Looking for a personal message?</div><div class="intro-card-desc">Whether you're just starting, navigating high school, or graduating — there's something written here specifically for you.</div></div></div>
+    </div>
+  </div>
+</section>
+<div class="div"></div>
+<section class="sec" id="story">
+  <div class="stag">How DI changed my life</div>
+  <h2 class="stit">The journey of<br>6th Dimension</h2>
+  <p class="ssub">From a garage smelling of sawdust and spray paint to the Global Finals stage — click each chapter to read the full story.</p>
+  <div class="pgrid">
+    <div class="pph" onclick="this.querySelector('input').click()"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg><div class="pph-label">Team photo</div><input type="file" accept="image/*" onchange="loadP(event,this.parentElement)"></div>
+    <div class="pph" onclick="this.querySelector('input').click()"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg><div class="pph-label">Global Finals</div><input type="file" accept="image/*" onchange="loadP(event,this.parentElement)"></div>
+    <div class="pph" onclick="this.querySelector('input').click()"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg><div class="pph-label">The rollercoaster</div><input type="file" accept="image/*" onchange="loadP(event,this.parentElement)"></div>
+    <div class="pph" onclick="this.querySelector('input').click()"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg><div class="pph-label">Eagle Scout project</div><input type="file" accept="image/*" onchange="loadP(event,this.parentElement)"></div>
+    <div class="pph" onclick="this.querySelector('input').click()"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg><div class="pph-label">Award ceremony</div><input type="file" accept="image/*" onchange="loadP(event,this.parentElement)"></div>
+    <div class="pph" onclick="this.querySelector('input').click()"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg><div class="pph-label">Build session</div><input type="file" accept="image/*" onchange="loadP(event,this.parentElement)"></div>
+  </div>
+  <div class="tl">
+    <div class="tli" onclick="toggleTL(0)"><div class="tld">1st</div><div class="tlc"><div class="tly">Grade 1 — The Beginning</div><div class="tlt">A world unlike any classroom</div><div class="tld2">Where DI and 6th Dimension were born.</div><div class="tle" id="tl0">Since first grade, DI has shaped me more than any classroom ever could. While other kids were doing worksheets, my team and I were building, failing, and rebuilding. DI taught me that the process of creation — messy, uncertain, and sometimes painful — is more valuable than any finished product. It's where I learned that engineering is as much about resilience and foresight as it is about machines.</div></div></div>
+    <div class="tli" onclick="toggleTL(1)"><div class="tld">9th</div><div class="tlc"><div class="tly">Freshman Year — Engineering Challenge</div><div class="tlt">The 20-foot cardboard rollercoaster</div><div class="tld2">Our greatest triumph — and our most painful lesson.</div><div class="tle" id="tl1">Our proudest creation was a 20-foot cardboard rollercoaster. For months we cut, painted, and tested until it towered over us, spiraling with track. After winning regionals and state, we packed it into a U-Haul and drove seventeen hours to Globals. When the door swung open, silence fell. Our masterpiece lay crumpled, crushed under its own weight. We clawed through the night to rebuild, but the sun rose before we finished. Missing the performance was crushing — but it taught me a truth I've carried ever since: creativity means nothing without foresight.</div></div></div>
+    <div class="tli" onclick="toggleTL(2)"><div class="tld">11th</div><div class="tlc"><div class="tly">Junior Year — The Ankle Story</div><div class="tlt">Broke my ankle. Still placed 3rd at Globals.</div><div class="tld2">The moment that defines everything DI taught me.</div><div class="tle" id="tl2">Our challenge was to build a rope-climbing device. We shaved grams, tightened gears, and tested until it rose cleanly and efficiently. Then, the night before Globals, I was struck by a car playing football. A grade 3 ankle sprain left me in a wheelchair. For a moment, I thought it was over. But DI had trained me to adapt. My twin stepped into my role while I wheeled into the arena to set up the machine. Against all odds, we placed 3rd in the world. DI didn't just teach me to build things — it taught me to rebuild myself.</div></div></div>
+    <div class="tli" onclick="toggleTL(3)"><div class="tld">Eagle</div><div class="tlc"><div class="tly">Eagle Scout Project</div><div class="tlt">Bringing DI to those who never had it</div><div class="tld2">How one volunteer experience changed my entire perspective.</div><div class="tle" id="tl3">During freshman year, I volunteered at an economically disadvantaged elementary school in Sugar Land. When I asked students if they had ever worked with circuits or built something with their hands, most shook their heads. Some were afraid to try — terrified of failing in front of others. That fear broke my heart, because DI had spent years teaching me that failure is exactly how you learn.<br><br>I designed and built reusable engineering kits: balsa wood for structural design, circuit boards for electrical concepts, and a miniature racecar and track to teach motion and efficiency. First prototypes failed. I rebuilt them until they worked.<br><br>When I finally brought the kits into the classroom, students who had been hesitant were soon cheering when their structures held weight. One girl's face lit up the moment her circuit bulb finally glowed. A boy proudly carried his racecar around showing everyone what he had built. By the end, they were asking how to join DI teams and teachers were asking about STEM programs.<br><br>That's when I understood: getting others involved in DI isn't just about growing the program. It's about equity. There are kids right now who don't know this world exists for them. Someone has to go show them.</div></div></div>
+  </div>
+  <div class="pq" style="max-width:700px">"The garage smelled of sawdust and spray paint, the floor buried beneath duct tape, screws, and scraps. In that clutter, my team and I built more than machines and props — we built stories."</div>
+</section>
+<div class="div"></div>
+<section class="sec">
+  <div class="stag">Recognition</div>
+  <h2 class="stit">Awards & achievements</h2>
+  <p class="ssub">A decade of pushing boundaries — from regional stages to the global finals floor.</p>
+  <div class="agrid">
+    <div class="acard"><div class="aico">🎨</div><div class="atit">Da Vinci Award x2</div><div class="adet">2018 Regional & 2025 State — for large-scale backdrops including a full pirate ship build.</div></div>
+    <div class="acard"><div class="aico">💡</div><div class="atit">Renaissance Award x4</div><div class="adet">2019–2025 across regional, state & globals — infrared lighting systems & engineered structures.</div></div>
+    <div class="acard"><div class="aico">⚡</div><div class="atit">High Instant Challenge x4</div><div class="adet">2018, 2021, 2022, 2023 — top spontaneous problem-solving scores across four tournaments.</div></div>
+    <div class="acard"><div class="aico">🌍</div><div class="atit">Global Finals Placements</div><div class="adet">2nd, 3rd, and 7th place finishes at Global Finals — attending every year since 5th grade.</div></div>
+  </div>
+</section>
+<div class="div"></div>
+<section class="sec" id="guide">
+  <div class="stag">New to DI?</div>
+  <h2 class="stit">How to start your<br>DI team</h2>
+  <p class="ssub">Tips for every challenge type and a step-by-step launch checklist — from someone who's done this since 1st grade.</p>
+  <div class="ctabs">
+    <button class="ctab active" onclick="showC('eng',this)">Engineering</button>
+    <button class="ctab" onclick="showC('sci',this)">Scientific</button>
+    <button class="ctab" onclick="showC('fine',this)">Fine Arts</button>
+    <button class="ctab" onclick="showC('imp',this)">Improvisation</button>
+    <button class="ctab" onclick="showC('tech',this)">Technical</button>
+    <button class="ctab" onclick="showC('svc',this)">Service Learning</button>
+  </div>
+  <div class="cpan active" id="panel-eng"><h3>Engineering Challenge</h3><p>My home for 9 years — building functional structures that also tell a story.</p><ul class="tlist"><li><span class="tnum">1</span><span>Start your build months early. Test it. Break it. Rebuild it. The crushed rollercoaster at Globals happened because we didn't account for transport stress — learn from that before it costs you.</span></li><li><span class="tnum">2</span><span>Every gram matters. We spent weeks shaving weight from our rope climber. That attention to detail is what separates good teams from great ones.</span></li><li><span class="tnum">3</span><span>The story element is not secondary. Judges score the theatrical integration — your device must perform, not just function.</span></li><li><span class="tnum">4</span><span>Practice Instant Challenge separately. Our 4 High IC awards came from treating it like a sport, not an afterthought.</span></li><li><span class="tnum">5</span><span>Document your Team Choice Elements from day one. Don't scramble at the end trying to remember what was original.</span></li></ul></div>
+  <div class="cpan" id="panel-sci"><h3>Scientific Challenge</h3><p>Where hypothesis meets performance — blending real science with creative storytelling.</p><ul class="tlist"><li><span class="tnum">1</span><span>Pick a scientific concept your whole team is genuinely curious about — curiosity drives creativity under pressure.</span></li><li><span class="tnum">2</span><span>Your scientific device needs to actually work on tournament day. Build in redundancy — have backup components ready.</span></li><li><span class="tnum">3</span><span>Integrate the science into the story naturally, not as an afterthought. Appraisers can tell the difference immediately.</span></li><li><span class="tnum">4</span><span>Research deeply but explain simply. Your presentation should be accessible to a general audience, not just scientists.</span></li></ul></div>
+  <div class="cpan" id="panel-fine"><h3>Fine Arts Challenge</h3><p>Where creativity has the fewest constraints — and the highest expectations.</p><ul class="tlist"><li><span class="tnum">1</span><span>Cohesion is everything. Every design choice — set, costume, script — should feel like it came from the same creative vision.</span></li><li><span class="tnum">2</span><span>Build large-scale elements that make an impression. Our 2025 pirate ship backdrop won a Da Vinci Award. Commit to going big.</span></li><li><span class="tnum">3</span><span>Use your Team Choice Elements to show the uniqueness of your process — not just what you made, but how and why.</span></li><li><span class="tnum">4</span><span>Run full rehearsals with all costumes and props at least 10 times before competition. Muscle memory saves nervous teams on stage.</span></li></ul></div>
+  <div class="cpan" id="panel-imp"><h3>Improvisation Challenge</h3><p>Pure spontaneity — no scripts, no pre-built props, just your team's brain in real time.</p><ul class="tlist"><li><span class="tnum">1</span><span>Practice "yes, and" every single week. Improvisation is a trainable skill — it gets dramatically better with repetition.</span></li><li><span class="tnum">2</span><span>Designate roles ahead of time: who leads the story, who escalates conflict, who resolves it. Chaos without structure loses points.</span></li><li><span class="tnum">3</span><span>Watch your time. Improv teams often under- or over-run — practice with a timer every single session.</span></li><li><span class="tnum">4</span><span>Commit fully to every choice. Half-hearted improv reads as confusion to appraisers — go all in, every time.</span></li></ul></div>
+  <div class="cpan" id="panel-tech"><h3>Technical Challenge</h3><p>Combining technical problem-solving with theatrical presentation.</p><ul class="tlist"><li><span class="tnum">1</span><span>Prototype early and often. Technical solutions that aren't battle-tested will fail under tournament pressure — guaranteed.</span></li><li><span class="tnum">2</span><span>Have a contingency plan for every technical failure. Ask: "What do we do if this breaks on stage?" and rehearse that answer.</span></li><li><span class="tnum">3</span><span>Balance technical complexity with performance quality — a brilliant device presented poorly still loses to a good device presented brilliantly.</span></li><li><span class="tnum">4</span><span>Use lighting and sound intentionally. Even simple effects can dramatically elevate a presentation's perceived quality.</span></li></ul></div>
+  <div class="cpan" id="panel-svc"><h3>Service Learning Challenge</h3><p>DI's most community-driven challenge — identifying a real problem and building a lasting solution.</p><ul class="tlist"><li><span class="tnum">1</span><span>Choose a problem your team actually cares about. Service Learning only works when the team feels a real connection to the people they're trying to help — otherwise it shows.</span></li><li><span class="tnum">2</span><span>Talk to the community first. Before designing any solution, interview the people you want to serve. Their lived experience should shape your project, not your assumptions about them.</span></li><li><span class="tnum">3</span><span>Document your process meticulously — your impact evidence is part of your score. Keep records of who you helped, what changed, and how you measured it.</span></li><li><span class="tnum">4</span><span>Think beyond a one-time event. The strongest projects build something lasting — a kit that can be reused, a program that continues, a relationship that outlasts the season.</span></li><li><span class="tnum">5</span><span>Bring your community members into the presentation if possible. Hearing directly from the people your project impacted is more powerful than anything you can say about it yourself.</span></li></ul></div>
+  <div style="margin-top:4rem">
+    <div class="stag">Step-by-step checklist</div>
+    <h3 style="font-family:var(--fd);font-weight:800;font-size:1.5rem;color:var(--dk);margin-bottom:2rem;letter-spacing:-0.02em">Launching your first team</h3>
+    <div style="max-width:720px">
+      <div class="step"><div class="stepn">1</div><div class="stepb"><div class="stept">Read every challenge — then pick the one that resonates</div><div class="steptx">Download all six challenge descriptions from the DI website and read them together as a team. Don't just pick what sounds easiest — pick what genuinely excites everyone. That energy carries you through the hard nights.</div><label class="chk" id="c0"><input type="checkbox" onchange="ck(0)"> <span>Download all six challenge descriptions</span></label><label class="chk" id="c1"><input type="checkbox" onchange="ck(1)"> <span>Read each one as a team</span></label><label class="chk" id="c2"><input type="checkbox" onchange="ck(2)"> <span>Vote on your challenge type</span></label></div></div>
+      <div class="step"><div class="stepn">2</div><div class="stepb"><div class="stept">Find your team members (4–7 people)</div><div class="steptx">Find people who build, people who perform, and people who think differently from you. You don't all need to be friends yet — some of my closest friendships came from being put in a garage together under deadline pressure.</div><label class="chk" id="c3"><input type="checkbox" onchange="ck(3)"> <span>Recruit 4–7 team members</span></label><label class="chk" id="c4"><input type="checkbox" onchange="ck(4)"> <span>Identify each person's strengths</span></label><label class="chk" id="c5"><input type="checkbox" onchange="ck(5)"> <span>Find a team manager (adult)</span></label></div></div>
+      <div class="step"><div class="stepn">3</div><div class="stepb"><div class="stept">Register with your affiliate</div><div class="steptx">In Texas, register through Texas DI. Choose your challenge level (Rising Stars, Intermediate, or Competitive) and lock in your challenge type before diving into the rules.</div><label class="chk" id="c6"><input type="checkbox" onchange="ck(6)"> <span>Register on the DI website</span></label><label class="chk" id="c7"><input type="checkbox" onchange="ck(7)"> <span>Confirm your challenge level</span></label></div></div>
+      <div class="step"><div class="stepn">4</div><div class="stepb"><div class="stept">Read the rules — deeply and together</div><div class="steptx">The Team Challenge document is your Bible. Read it as a team, highlight every constraint, and ask your team manager to quiz you. Rule violations can cost you points you earned fair and square — I've seen it happen at Globals.</div><label class="chk" id="c8"><input type="checkbox" onchange="ck(8)"> <span>Download the official Team Challenge rules</span></label><label class="chk" id="c9"><input type="checkbox" onchange="ck(9)"> <span>Hold a team rules-review session</span></label></div></div>
+      <div class="step"><div class="stepn">5</div><div class="stepb"><div class="stept">Meet consistently — 1 to 2 times per week</div><div class="steptx">This is the step most new teams skip, and it's the one that costs them the most. DI cannot be crammed. Show up consistently from September through tournament day — brainstorm, build your props, develop your scenery, rehearse your story. Every session should move something forward.</div><label class="chk" id="c10"><input type="checkbox" onchange="ck(10)"> <span>Set a recurring weekly meeting time</span></label><label class="chk" id="c11"><input type="checkbox" onchange="ck(11)"> <span>Create a shared build and rehearsal calendar</span></label><label class="chk" id="c12"><input type="checkbox" onchange="ck(12)"> <span>Assign roles: builder, storyteller, prop lead, IC captain</span></label></div></div>
+      <div class="step"><div class="stepn">6</div><div class="stepb"><div class="stept">Practice Instant Challenge every week — separately</div><div class="steptx">IC is a completely different skill set from your main challenge, scored separately. Treat it like a sport and drill it weekly. We won 4 High IC awards because we never let it be an afterthought.</div><label class="chk" id="c13"><input type="checkbox" onchange="ck(13)"> <span>Find practice IC prompts online</span></label><label class="chk" id="c14"><input type="checkbox" onchange="ck(14)"> <span>Run at least one IC drill per weekly session</span></label></div></div>
+      <div class="step"><div class="stepn">7</div><div class="stepb"><div class="stept">Compete at regionals — then aim higher</div><div class="steptx">Regionals is your first real test. Win or lose, you'll learn more from one tournament than months of practice. If you advance — document your journey. You'll want to remember it.</div><label class="chk" id="c15"><input type="checkbox" onchange="ck(15)"> <span>Run a full performance dress rehearsal</span></label><label class="chk" id="c16"><input type="checkbox" onchange="ck(16)"> <span>Compete at your regional tournament</span></label></div></div>
+    </div>
+    <div id="stepdone" style="display:none;padding:20px 24px;background:var(--ol);border-radius:var(--r);border:1px solid rgba(232,82,10,0.2);font-family:var(--fd);font-weight:700;color:var(--o);font-size:1rem;max-width:720px;margin-top:1rem">You're ready. Now go build something unforgettable.</div>
+  </div>
+</section>
+<div class="div"></div>
+<section class="sec" id="quiz">
+  <div class="stag">Find your fit</div>
+  <h2 class="stit">Which DI challenge<br>is right for you?</h2>
+  <p class="ssub">A quick interactive quiz — from someone who's tried most of them.</p>
+  <div class="qbox">
+    <div class="qdots" id="qdots"></div>
+    <div class="qq" id="qq"></div>
+    <div class="qopts" id="qopts"></div>
+    <div class="qres" id="qres"></div>
+    <button class="btn-o" id="qrestart" onclick="restartQ()" style="display:none;margin-top:1rem">Start over</button>
+  </div>
+</section>
+<div class="div"></div>
+<section class="sec" id="volunteer">
+  <div class="stag">Why volunteerism matters</div>
+  <h2 class="stit">Getting others involved<br>in DI isn't optional.</h2>
+  <p class="ssub">DI changed my life — but it can only reach more kids if more people show up to make it happen.</p>
+  <div class="wgrid">
+    <div class="wcard"><div class="wnum">01</div><div class="wtit">DI only exists because adults volunteer</div><div class="wdesc">Every tournament, every appraiser, every team manager — none of it happens without volunteers. There is no paid staff running the regional you competed in. When volunteers step back, kids lose their stage.</div></div>
+    <div class="wcard"><div class="wnum">02</div><div class="wtit">Not every kid knows DI exists</div><div class="wdesc">When I volunteered at an underserved school in Sugar Land, I met students who had never held a circuit board. They weren't less capable — they simply had never been given the chance. DI teaches resilience, creativity, and teamwork. Every kid deserves access to that.</div></div>
+    <div class="wcard"><div class="wnum">03</div><div class="wtit">The skills DI builds are real-world skills</div><div class="wdesc">The same habits DI gave me — identifying flaws, iterating fast, communicating under pressure — are the exact skills I used in internships at Jaipur Foot and Dresser Utility Solutions. When you volunteer in DI, you're shaping how a kid thinks for the rest of their life.</div></div>
+    <div class="wcard"><div class="wnum">04</div><div class="wtit">One person can open a door that stays open forever</div><div class="wdesc">My Eagle Scout project started as one classroom visit. It turned into students asking how to join teams and teachers requesting STEM programs. You don't need a grand plan — just show one kid what it feels like to build something and succeed.</div></div>
+  </div>
+  <div class="estory">
+    <h3 style="font-family:var(--fd);font-weight:800;font-size:1.3rem;color:var(--dk);margin-bottom:1.5rem">The Eagle Scout project — in detail</h3>
+    <div class="ephases">
+      <div class="eph"><div class="ephl">The spark</div><div class="epht">Freshman year. A Sugar Land elementary school. Students who had never held a circuit board, afraid to even try. I realized DI had given me something rare — and that gap was something I could actually do something about.</div></div>
+      <div class="eph"><div class="ephl">The build</div><div class="epht">Reusable engineering kits from scratch: balsa wood for structural challenges, circuit boards for electrical concepts, a miniature racecar and track to teach motion and efficiency. First prototypes failed. I rebuilt them until they worked.</div></div>
+      <div class="eph"><div class="ephl">The classroom</div><div class="epht">Students who started hesitant were soon cheering when their structures held weight. One girl's face lit up when her circuit bulb finally glowed. A boy proudly carried his racecar around showing everyone what he had built. I recognized that spark immediately.</div></div>
+      <div class="eph"><div class="ephl">The ripple</div><div class="epht">By the end, students were asking how to join DI teams. Teachers asked about STEM programs. What started as one project became a pathway. Even one kit, one session, one moment of "I built that" can change a kid's trajectory.</div></div>
+    </div>
+  </div>
+  <h3 style="font-family:var(--fd);font-weight:800;font-size:1.4rem;color:var(--dk);margin-bottom:1.5rem;letter-spacing:-0.02em">Ways to get involved</h3>
+  <div class="vgrid">
+    <div class="vcard"><div class="vrole">Team Manager</div><div class="vtime">Year-round · 2–4 hrs/week</div><div class="vdesc">Guide a team of 4–7 kids through the entire season without solving anything for them. Your job is to facilitate, not fix. The hardest part is resisting the urge to help when they're struggling — that struggle is exactly where they grow.</div></div>
+    <div class="vcard"><div class="vrole">Appraiser</div><div class="vtime">Tournament day · 1–2 days</div><div class="vdesc">Score teams at regional or state tournaments. No prior DI experience required — just fairness, attention to detail, and a genuine appreciation for watching young people create something from nothing.</div></div>
+    <div class="vcard"><div class="vrole">IC Proctor</div><div class="vtime">Tournament day · 4–6 hours</div><div class="vdesc">Run the Instant Challenge room. Keep it fair, keep it energetic, and watch kids surprise themselves in real time. One of the most fun volunteer roles at any tournament.</div></div>
+    <div class="vcard"><div class="vrole">DI Ambassador</div><div class="vtime">Flexible</div><div class="vdesc">Visit schools, libraries, or community centers to introduce DI to kids who've never heard of it. This is what my Eagle Scout project was — and it's where the biggest impact gaps exist. Start with one session.</div></div>
+    <div class="vcard"><div class="vrole">STEM Kit Volunteer</div><div class="vtime">Flexible</div><div class="vdesc">Can't run a full DI program? Build or donate reusable STEM kits to underserved schools. Even one kit with balsa wood, a simple circuit, or a racecar track can give a kid their first taste of hands-on engineering.</div></div>
+    <div class="vcard"><div class="vrole">Tournament Director</div><div class="vtime">Months of planning</div><div class="vdesc">Organize an entire regional or state tournament. A massive lift — but you're the reason hundreds of kids get a stage to perform on. Without you, there is no tournament.</div></div>
+  </div>
+</section>
+<div class="div"></div>
+<section class="motsec" id="message">
+  <div style="font-family:var(--fd);font-size:0.68rem;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:var(--o);margin-bottom:1rem">A message from Rithik</div>
+  <h2 style="font-family:var(--fd);font-size:clamp(1.8rem,4vw,3rem);font-weight:800;letter-spacing:-0.03em;color:white;line-height:1.1;margin-bottom:1rem">It's never too late.<br>And you <em style="color:var(--o);font-style:normal">won't</em> regret it.</h2>
+  <p style="font-size:1.05rem;color:rgba(255,255,255,0.45);max-width:480px;margin-bottom:2.5rem;font-style:italic">Pick who you are — I wrote something for you specifically.</p>
+  <div class="mtabs">
+    <button class="mtab active" onclick="showM('new',this)">Just starting out</button>
+    <button class="mtab" onclick="showM('hs',this)">In high school</button>
+    <button class="mtab" onclick="showM('sr',this)">Graduating senior</button>
+  </div>
+  <div class="mpan active" id="m-new">
+    <div class="mpan-tag">For those just starting out</div>
+    <p>I started DI in first grade. I didn't know what I was walking into — I just knew there was a room full of kids building things, and I wanted in. Eleven years later, I can tell you with complete certainty: it was the best decision of my life.</p>
+    <p>It doesn't matter if you've never built anything. It doesn't matter if you don't think of yourself as creative. DI isn't about what you already know — it's about what you become through the process of figuring it out. From pin trading at Globals to the teammates who become your second family, there is nothing quite like it.</p>
+    <p>I genuinely don't remember what life felt like before DI. Start now. It's never too late — and the only thing you'll regret is waiting.</p>
+  </div>
+  <div class="mpan" id="m-hs">
+    <div class="mpan-tag">For high schoolers who've heard it all</div>
+    <p>I'm going to be honest with you. Some of my closest friends have made fun of me for still doing DI in high school. "Isn't that stuff for little kids?" they'd say. I heard it more times than I can count.</p>
+    <p>They didn't understand. And that's okay — because they didn't see what DI actually is. They didn't see the all-nighters rebuilding a crushed rollercoaster. They didn't see me wheel into the Global Finals arena on a broken ankle to set up a machine my team had spent a year building. They didn't see the moments that forged the kind of resilience no classroom can teach.</p>
+    <p>DI changed me as a person. I don't remember who I was before it — and I mean that. The confidence, the creativity, the ability to adapt when everything falls apart — that's DI. Don't let anyone make you feel small for something that made you extraordinary. Keep going. It is absolutely worth it.</p>
+  </div>
+  <div class="mpan" id="m-sr">
+    <div class="mpan-tag">For the seniors graduating with me</div>
+    <p>To every senior who's spent years in that garage, on that stage, in that arena — I see you. I know what it cost. The late nights, the rebuilds, the moments you thought it wasn't going to come together — and then it did.</p>
+    <p>We're graduating. But this doesn't have to be where our DI story ends — and I really hope it isn't. The program that shaped us needs us on the other side now. Become a challenge master. Become an appraiser. Become an affiliate director. Walk into a school you've never been to and show a kid who's never built anything what DI feels like.</p>
+    <p>From pin trading to finding a second family to learning who we actually are — Destination Imagination has been one of the most impactful things I have ever been a part of. Let's make sure the next generation gets to say the same thing.</p>
+  </div>
+</section>
+<footer>
+  <strong>Built by Rithik Aggarwal · 6th Dimension · Sugar Land, Texas</strong><br>
+  <span style="margin-top:8px;display:block">11 years · Global Finals every year since 5th grade · 2nd, 3rd &amp; 7th place finishes at Globals</span>
+</footer>
+<script>
+function loadP(e,el){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=ev=>{let i=el.querySelector('img');if(!i){i=document.createElement('img');el.appendChild(i)}i.src=ev.target.result;el.querySelector('svg').style.display='none';el.querySelector('.pph-label').style.display='none'};r.readAsDataURL(f)}
+function toggleTL(i){document.getElementById('tl'+i).classList.toggle('open')}
+function showC(id,btn){document.querySelectorAll('.cpan').forEach(p=>p.classList.remove('active'));document.querySelectorAll('.ctab').forEach(b=>b.classList.remove('active'));document.getElementById('panel-'+id).classList.add('active');btn.classList.add('active')}
+function showM(id,btn){document.querySelectorAll('.mpan').forEach(p=>p.classList.remove('active'));document.querySelectorAll('.mtab').forEach(b=>b.classList.remove('active'));document.getElementById('m-'+id).classList.add('active');btn.classList.add('active')}
+let tc=17,cc=0,cs=new Array(17).fill(false);
+function ck(i){cs[i]=!cs[i];cc+=cs[i]?1:-1;const l=document.getElementById('c'+i);cs[i]?l.classList.add('done'):l.classList.remove('done');document.getElementById('stepdone').style.display=cc===tc?'block':'none'}
+const Qs=[{q:"When you think about making something, which sounds most exciting?",o:["Building a device or structure that actually works","Designing a set, costume, or visual world","Performing and making people feel something","Solving a science mystery","Reacting fast without a plan","Helping a real community solve a real problem"],s:['eng','fine','imp','sci','imp','svc']},{q:"What's your biggest strength in a team?",o:["I figure out how things actually work","I make things look beautiful","I keep the energy up and make it fun","I research and find information","I think fast under pressure","I listen and understand what people actually need"],s:['eng','fine','fine','sci','imp','svc']},{q:"You have 8 months to prepare. How do you like to spend that time?",o:["Building, testing, breaking, and rebuilding","Creating art, designing, painting","Rehearsing and performing scenes","Researching and experimenting","Practicing spontaneous challenges","Meeting community members and iterating on a solution"],s:['eng','fine','fine','sci','imp','svc']},{q:"Which failure sounds most manageable?",o:["My structure collapses on stage","My backdrop rips the day before","I forget a line mid-performance","My experiment gives unexpected results","The prompt makes no sense and I have 5 minutes","My first prototype doesn't solve the problem I set out to fix"],s:['eng','fine','fine','sci','imp','svc']}];
+const Rs={eng:{t:"Engineering Challenge",d:"You love building things that work — and you're willing to break them a dozen times to get there. This was my home for 9 years. Expect months of prototyping, weight calculations, and the most satisfying moment in DI: watching your machine do exactly what it was designed to do, on stage, in front of a crowd."},sci:{t:"Scientific Challenge",d:"You're a curious thinker who wants to understand how the world works — and show others. Expect deep research, a working scientific device, and the challenge of making complex ideas feel exciting and accessible to a general audience."},fine:{t:"Fine Arts Challenge",d:"You're a world-builder. You think in visuals, emotions, and story. Expect to design large-scale environments (we built a full pirate ship in 2025), write scripts, design costumes, and create something that genuinely moves people."},imp:{t:"Improvisation Challenge",d:"You thrive in chaos. You think fast, commit fully, and are never afraid to look a little ridiculous. Improv is the purest form of DI — no months of building, just your team's creativity in real time. Terrifying and exhilarating in equal measure."},svc:{t:"Service Learning Challenge",d:"You're driven by impact. You want to do something that matters beyond the tournament floor. Service Learning challenges you to identify a real community problem, design a genuine solution, and show measurable change — the most emotionally rewarding challenge in DI."}};
+let cq=0,sm={eng:0,sci:0,fine:0,imp:0,svc:0};
+function rq(){document.getElementById('qdots').innerHTML=Qs.map((_,i)=>`<div class="qdot${i<cq?' done':''}"></div>`).join('');if(cq>=Qs.length){showR();return}const q=Qs[cq];document.getElementById('qq').textContent=q.q;document.getElementById('qopts').innerHTML=q.o.map((o,i)=>`<button class="qopt" onclick="so(${i})">${o}</button>`).join('');document.getElementById('qres').classList.remove('show')}
+function so(i){document.querySelectorAll('.qopt').forEach(b=>b.classList.remove('sel'));document.querySelectorAll('.qopt')[i].classList.add('sel');sm[Qs[cq].s[i]]++;setTimeout(()=>{cq++;cq<Qs.length?rq():showR()},400)}
+function showR(){const top=Object.entries(sm).sort((a,b)=>b[1]-a[1])[0][0];const r=Rs[top];document.getElementById('qq').textContent="Your result:";document.getElementById('qopts').innerHTML='';const res=document.getElementById('qres');res.innerHTML=`<strong style="font-family:'Syne',sans-serif;font-size:1.05rem;color:#E8520A">${r.t}</strong><br><br>${r.d}`;res.classList.add('show');document.getElementById('qrestart').style.display='inline-block';document.getElementById('qdots').innerHTML=Qs.map(()=>`<div class="qdot done"></div>`).join('')}
+function restartQ(){cq=0;Object.keys(sm).forEach(k=>sm[k]=0);document.getElementById('qrestart').style.display='none';rq()}
+rq();
+</script>
+</body>
+</html>
